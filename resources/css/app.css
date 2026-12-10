@@ -1,0 +1,240 @@
+@import 'tailwindcss';
+@import '../../vendor/livewire/flux/dist/flux.css';
+
+@source '../views';
+@source '../js';
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
+@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --font-sans: 'Source Sans 3', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-heading: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-body: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-red: #D62828;
+    --color-brand-redDark: #B51F1F;
+    --color-brand-blue: #174A8B;
+    --color-brand-blueDark: #0F2E5A;
+    --color-brand-blueSoft: #F0F5FA;
+    --color-brand-redSoft: #FDF2F2;
+
+    --color-zinc-50: #fafafa;
+    --color-zinc-100: #f5f5f5;
+    --color-zinc-200: #e5e5e5;
+    --color-zinc-300: #d4d4d4;
+    --color-zinc-400: #a3a3a3;
+    --color-zinc-500: #737373;
+    --color-zinc-600: #525252;
+    --color-zinc-700: #404040;
+    --color-zinc-800: #262626;
+    --color-zinc-900: #171717;
+    --color-zinc-950: #0a0a0a;
+
+    --color-accent: #174A8B;
+    --color-accent-content: #174A8B;
+    --color-accent-foreground: #ffffff;
+}
+
+@layer theme {
+    .dark {
+        --color-accent: #3b82f6;
+        --color-accent-content: #60a5fa;
+        --color-accent-foreground: #ffffff;
+    }
+}
+
+@layer base {
+
+    *,
+    ::after,
+    ::before,
+    ::backdrop,
+    ::file-selector-button {
+        border-color: var(--color-gray-200, currentColor);
+    }
+}
+
+[data-flux-field]:not(ui-radio, ui-checkbox) {
+    @apply grid gap-2;
+}
+
+[data-flux-label] {
+    @apply  !mb-0 !leading-tight;
+}
+
+input:focus[data-flux-control],
+textarea:focus[data-flux-control],
+select:focus[data-flux-control] {
+    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+}
+
+/* \[:where(&)\]:size-4 {
+    @apply size-4;
+} */
+
+/* E-JOBS57 Public Company Profile Styles */
+body.public-site {
+    font-family: var(--font-body);
+    font-size: 1.03125rem;
+    line-height: 1.7;
+    color: #1E293B;
+    background-color: #FFFFFF;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+.public-site h1,
+.public-site h2,
+.public-site h3,
+.public-site h4,
+.public-site h5,
+.public-site h6,
+.public-site .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
+}
+
+.nav-link.active {
+    color: #D62828;
+    font-weight: 700;
+}
+
+.section-accent-line {
+    width: 48px;
+    height: 4px;
+    background-color: #D62828;
+    margin-top: 0.75rem;
+}
+
+.page-view {
+    animation: pageFadeIn 0.25s ease-out;
+}
+
+@keyframes pageFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.public-site::-webkit-scrollbar {
+    width: 8px;
+}
+
+.public-site::-webkit-scrollbar-track {
+    background: #F8FAFC;
+}
+
+.public-site::-webkit-scrollbar-thumb {
+    background: #CBD5E1;
+    border-radius: 4px;
+}
+
+.public-site::-webkit-scrollbar-thumb:hover {
+    background: #94A3B8;
+}
+
+.modal-enter {
+    animation: modalFadeIn 0.2s ease-out forwards;
+}
+
+@keyframes modalFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Rich text job description content */
+.job-description-content p {
+    margin-bottom: 0.875rem;
+}
+
+.job-description-content p:last-child {
+    margin-bottom: 0;
+}
+
+.job-description-content h2,
+.job-description-content h3,
+.job-description-content h4 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    color: #0F172A;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+}
+
+.job-description-content h2 {
+    font-size: 1.25rem;
+}
+
+.job-description-content h3 {
+    font-size: 1.125rem;
+}
+
+.job-description-content ul {
+    list-style-type: disc;
+    padding-left: 1.25rem;
+    margin-bottom: 0.875rem;
+}
+
+.job-description-content ol {
+    list-style-type: decimal;
+    padding-left: 1.25rem;
+    margin-bottom: 0.875rem;
+}
+
+.job-description-content li {
+    margin-bottom: 0.25rem;
+}
+
+.job-description-content a:not(.ejobs-apply-btn) {
+    color: #174A8B;
+    font-weight: 600;
+    text-decoration: underline;
+}
+
+.job-description-content a:not(.ejobs-apply-btn):hover {
+    color: #D62828;
+}
+
+.job-description-content a.ejobs-apply-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 0.65rem 1.25rem;
+    border-radius: 0.5rem;
+    background-color: #174A8B;
+    color: #FFFFFF;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    transition: background-color 0.15s ease;
+}
+
+.job-description-content a.ejobs-apply-btn:hover {
+    background-color: #0F2E5A;
+}
+
+.job-description-content a.ejobs-apply-btn.ejobs-apply-btn-red {
+    background-color: #D62828;
+}
+
+.job-description-content a.ejobs-apply-btn.ejobs-apply-btn-red:hover {
+    background-color: #B51F1F;
+}
