@@ -20,13 +20,13 @@ class SiteSetting extends Model
     {
         return [
             'legal_document_path' => '/images/surat-legalitas.jpeg',
-            'contact_address' => 'Jl. Raya Diponegoro RT.05/RW.06 Desa Jatisawit, Kecamatan Bumiayu, Kabupaten Brebes',
-            'contact_phone' => '0813-2720-1202',
+            'contact_address' => 'Jl. Raya Diponegoro No. 57, Bumiayu, Kabupaten Brebes, Jawa Tengah',
+            'contact_phone' => '0813-0000-0057',
             'contact_hours' => 'Senin – Sabtu, 08.00 – 16.00 WIB',
             'contact_email' => 'info@e-jobs57.com',
-            'social_instagram' => '',
-            'social_facebook' => '',
-            'social_tiktok' => '',
+            'social_instagram' => 'https://instagram.com/ejobs57.bumiayu',
+            'social_facebook' => 'https://facebook.com/ejobs57.bumiayu',
+            'social_tiktok' => 'https://tiktok.com/@ejobs57.bumiayu',
             'maps_embed_url' => 'https://www.google.com/maps?q=Bumiayu,+Kabupaten+Brebes,+Jawa+Tengah&output=embed',
         ];
     }
