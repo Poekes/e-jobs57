@@ -32,6 +32,38 @@
                         Legalitas &amp; Kontak
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @php
+                    $pendingApplicationsCount = \App\Models\JobApplication::query()
+                        ->where('status', \App\Models\JobApplication::STATUS_WAITING)
+                        ->count();
+                @endphp
+                <flux:sidebar.group heading="Pelamar &amp; Seleksi" class="grid">
+                    <flux:sidebar.item
+                        icon="inbox"
+                        :href="route('admin.applications.index')"
+                        :current="request()->routeIs('admin.applications.*')"
+                        :badge="$pendingApplicationsCount > 0 ? $pendingApplicationsCount : null"
+                    >
+                        Lamaran Masuk
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item
+                        icon="users"
+                        :href="route('admin.applicants.index')"
+                        :current="request()->routeIs('admin.applicants.*')"
+                    >
+                        Akun Pelamar
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item
+                        icon="adjustments-horizontal"
+                        :href="route('admin.application-template.edit')"
+                        :current="request()->routeIs('admin.application-template.*')"
+                    >
+                        Template Input Pelamar
+                    </flux:sidebar.item>
+                </flux:sidebar.group>
             </flux:sidebar.nav>
 
             <flux:spacer />

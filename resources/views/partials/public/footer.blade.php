@@ -85,17 +85,22 @@
             <div class="flex items-center gap-4">
                 <span>Menghubungkan Talenta dengan Peluang Kerja.</span>
                 <span class="text-white/20">|</span>
-                @auth
+                @if (auth()->user()?->isAdmin())
                     <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white font-heading text-xs font-semibold transition-colors">
                         <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
                         <span>Dashboard Admin</span>
+                    </a>
+                @elseif (auth()->user()?->isApplicant())
+                    <a href="{{ route('pelamar.dashboard') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white font-heading text-xs font-semibold transition-colors">
+                        <i data-lucide="user-check" class="w-3.5 h-3.5"></i>
+                        <span>Portal Pelamar</span>
                     </a>
                 @else
                     <a href="{{ route('login') }}" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white font-heading text-xs font-semibold transition-colors">
                         <i data-lucide="lock" class="w-3.5 h-3.5"></i>
                         <span>Admin Login</span>
                     </a>
-                @endauth
+                @endif
             </div>
         </div>
     </div>

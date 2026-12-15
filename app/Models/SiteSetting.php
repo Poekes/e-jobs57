@@ -28,7 +28,71 @@ class SiteSetting extends Model
             'social_facebook' => 'https://facebook.com/ejobs57.bumiayu',
             'social_tiktok' => 'https://tiktok.com/@ejobs57.bumiayu',
             'maps_embed_url' => 'https://www.google.com/maps?q=Bumiayu,+Kabupaten+Brebes,+Jawa+Tengah&output=embed',
+            'default_application_fields' => json_encode(self::defaultApplicationFieldDefinitions(), JSON_UNESCAPED_UNICODE) ?: '[]',
         ];
+    }
+
+    /**
+     * Default custom input fields used as template when admin creates a job.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function defaultApplicationFieldDefinitions(): array
+    {
+        return [
+            [
+                'label' => 'Asal Sekolah / Perguruan Tinggi & Jurusan',
+                'field_type' => 'text',
+                'placeholder' => 'Contoh: SMK Negeri 1 Bumiayu — Teknik Mesin',
+                'helper_text' => 'Tuliskan nama sekolah/kampus dan jurusan terakhir Anda.',
+                'options' => [],
+                'is_required' => true,
+            ],
+            [
+                'label' => 'Tinggi Badan (cm)',
+                'field_type' => 'number',
+                'placeholder' => 'Contoh: 165',
+                'helper_text' => 'Isi angka tinggi badan dalam satuan sentimeter (cm).',
+                'options' => [],
+                'is_required' => true,
+            ],
+            [
+                'label' => 'Pengalaman Kerja / Magang',
+                'field_type' => 'textarea',
+                'placeholder' => 'Ceritakan singkat pengalaman kerja atau PKL Anda (atau isi Belum Ada jika fresh graduate).',
+                'helper_text' => null,
+                'options' => [],
+                'is_required' => false,
+            ],
+            [
+                'label' => 'Upload CV / Daftar Riwayat Hidup (PDF)',
+                'field_type' => 'file',
+                'placeholder' => null,
+                'helper_text' => 'Format PDF, JPG, atau PNG maksimal 5 MB.',
+                'options' => [],
+                'is_required' => true,
+            ],
+        ];
+    }
+
+    /**
+     * Retrieve configured default application fields from settings.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function getDefaultApplicationFields(): array
+    {
+        $raw = self::query()->where('key', 'default_application_fields')->value('value');
+        if (! is_string($raw) || trim($raw) === '') {
+            return self::defaultApplicationFieldDefinitions();
+        }
+
+        $decoded = json_decode($raw, true);
+        if (! is_array($decoded)) {
+            return self::defaultApplicationFieldDefinitions();
+        }
+
+        return array_values($decoded);
     }
 
     /**

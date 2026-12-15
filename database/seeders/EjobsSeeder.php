@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Gallery;
+use App\Models\JobApplicationField;
 use App\Models\JobListing;
 use App\Models\Partner;
 use App\Models\SiteSetting;
@@ -45,7 +46,7 @@ class EjobsSeeder extends Seeder
                 continue;
             }
 
-            JobListing::query()->updateOrCreate(
+            $job = JobListing::query()->updateOrCreate(
                 ['slug' => $jobData['slug']],
                 [
                     'partner_id' => $partner->id,
@@ -55,12 +56,28 @@ class EjobsSeeder extends Seeder
                     'education_text' => $jobData['educationText'],
                     'deadline' => $deadlines[$jobData['id']] ?? '2026-12-31',
                     'status' => $jobData['status'],
+                    'accepts_online_applications' => true,
                     'short_qualification' => $jobData['shortQual'],
                     'description' => '<p>'.e($jobData['description']).'</p>',
                     'qualifications' => $jobData['qualifications'],
                     'documents' => $jobData['documents'],
                 ]
             );
+
+            if ($job->applicationFields()->count() === 0) {
+                foreach (SiteSetting::defaultApplicationFieldDefinitions() as $fieldIdx => $fieldDef) {
+                    JobApplicationField::query()->create([
+                        'job_listing_id' => $job->id,
+                        'label' => $fieldDef['label'],
+                        'field_type' => $fieldDef['field_type'],
+                        'placeholder' => $fieldDef['placeholder'] ?? null,
+                        'helper_text' => $fieldDef['helper_text'] ?? null,
+                        'options' => $fieldDef['options'] ?? [],
+                        'is_required' => (bool) ($fieldDef['is_required'] ?? true),
+                        'sort_order' => $fieldIdx + 1,
+                    ]);
+                }
+            }
         }
 
         $galleries = [

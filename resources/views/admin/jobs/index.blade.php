@@ -43,6 +43,7 @@
                             <th class="px-6 py-3">Posisi &amp; Mitra</th>
                             <th class="px-6 py-3">Lokasi &amp; Pendidikan</th>
                             <th class="px-6 py-3">Deadline</th>
+                            <th class="px-6 py-3">Pelamar</th>
                             <th class="px-6 py-3">Kunjungan</th>
                             <th class="px-6 py-3">Status</th>
                             <th class="px-6 py-3 text-right">Aksi</th>
@@ -61,6 +62,11 @@
                                 </td>
                                 <td class="px-6 py-4 text-zinc-600 dark:text-zinc-300">
                                     {{ $job->formattedDeadline() }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <a href="{{ route('admin.applications.index', ['job_id' => $job->id]) }}" class="inline-flex items-center gap-1 rounded-full bg-brand-blueSoft px-2.5 py-1 text-xs font-bold text-brand-blue hover:bg-brand-blue hover:text-white transition-colors">
+                                        {{ $job->applications_count ?? 0 }} pelamar
+                                    </a>
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="inline-flex items-center gap-1 font-semibold text-brand-blue dark:text-blue-400">
@@ -97,7 +103,7 @@
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="6" class="px-6 py-10 text-center text-zinc-500">
+                                <td colspan="7" class="px-6 py-10 text-center text-zinc-500">
                                     Belum ada lowongan kerja yang cocok.
                                 </td>
                             </tr>

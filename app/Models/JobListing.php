@@ -21,6 +21,8 @@ class JobListing extends Model
         'education_text',
         'deadline',
         'status',
+        'accepts_online_applications',
+        'application_instructions',
         'short_qualification',
         'description',
         'qualifications',
@@ -32,6 +34,7 @@ class JobListing extends Model
     {
         return [
             'deadline' => 'date',
+            'accepts_online_applications' => 'boolean',
             'qualifications' => 'array',
             'documents' => 'array',
             'views_count' => 'integer',
@@ -52,6 +55,22 @@ class JobListing extends Model
     public function visitorDailyStats(): HasMany
     {
         return $this->hasMany(VisitorDailyStat::class);
+    }
+
+    /**
+     * @return HasMany<JobApplicationField, $this>
+     */
+    public function applicationFields(): HasMany
+    {
+        return $this->hasMany(JobApplicationField::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    /**
+     * @return HasMany<JobApplication, $this>
+     */
+    public function applications(): HasMany
+    {
+        return $this->hasMany(JobApplication::class);
     }
 
     public function formattedDeadline(): string

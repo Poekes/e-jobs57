@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\Gallery;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Partner;
 use App\Models\SiteSetting;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -80,6 +83,7 @@ class PublicController extends Controller
     {
         $jobModel = JobListing::query()
             ->with('partner')
+            ->withCount('applicationFields')
             ->where('slug', $slug)
             ->firstOrFail();
 
@@ -94,18 +98,30 @@ class PublicController extends Controller
             ->values()
             ->all();
 
+        $existingApplication = null;
+        $user = Auth::user();
+        if ($user instanceof User && $user->isApplicant()) {
+            $existingApplication = JobApplication::query()
+                ->where('job_listing_id', $jobModel->id)
+                ->where('user_id', $user->id)
+                ->first();
+        }
+
         $job = [
             'id' => $jobModel->id,
             'slug' => $jobModel->slug,
             'title' => $jobModel->title,
-            'company' => $jobModel->partner?->name ?? '-',
-            'companyAbbr' => $jobModel->partner?->abbr ?? 'PT',
+            'company' => $jobModel->partner->name ?? '-',
+            'companyAbbr' => $jobModel->partner->abbr ?? 'PT',
             'companyLogo' => $jobModel->partner?->logoUrl(),
             'location' => $jobModel->location,
             'educationLevel' => $jobModel->education_level,
             'educationText' => $jobModel->education_text,
             'deadline' => $jobModel->formattedDeadline(),
             'status' => $jobModel->status,
+            'acceptsOnlineApplications' => (bool) $jobModel->accepts_online_applications,
+            'applicationInstructions' => $jobModel->application_instructions,
+            'applicationFieldsCount' => (int) ($jobModel->application_fields_count ?? 0),
             'shortQual' => $jobModel->short_qualification,
             'description' => $jobModel->description,
             'qualifications' => $jobModel->qualifications ?? [],
@@ -115,6 +131,7 @@ class PublicController extends Controller
         return view('pages.lowongan-detail', [
             'job' => $job,
             'relatedJobs' => $relatedJobs,
+            'existingApplication' => $existingApplication,
             'siteSettings' => SiteSetting::allAsMap(),
         ]);
     }

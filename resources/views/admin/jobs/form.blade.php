@@ -170,6 +170,50 @@
                 </div>
             @endif
 
+            <!-- 4. Formulir & Syarat Inputan Pelamar -->
+            <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-6 space-y-5">
+                <div>
+                    <flux:heading size="lg">4. Formulir &amp; Custom Inputan Pelamar di Website</flux:heading>
+                    <flux:text class="text-xs mt-0.5">
+                        Atur syarat dan kolom input tambahan yang harus diisi pelamar saat melamar lowongan ini melalui website.
+                    </flux:text>
+                </div>
+
+                <div class="rounded-lg border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/50 p-4">
+                    <input type="hidden" name="accepts_online_applications" value="0">
+                    <label class="flex items-start gap-3 cursor-pointer">
+                        <input
+                            type="checkbox"
+                            name="accepts_online_applications"
+                            value="1"
+                            @checked((bool) old('accepts_online_applications', $job->accepts_online_applications ?? true))
+                            class="mt-0.5 rounded border-zinc-300 text-brand-blue focus:ring-brand-blue"
+                        >
+                        <div>
+                            <span class="block text-sm font-semibold text-zinc-900 dark:text-zinc-100">Aktifkan Pendaftaran Langsung di Website</span>
+                            <span class="block text-xs text-zinc-500 dark:text-zinc-400">
+                                Jika aktif, pelamar yang memiliki akun dapat langsung melamar dan mengunggah berkas di halaman detail lowongan.
+                            </span>
+                        </div>
+                    </label>
+                </div>
+
+                <div>
+                    <flux:textarea
+                        name="application_instructions"
+                        label="Instruksi / Syarat Khusus Pendaftaran (Opsional)"
+                        rows="2"
+                        placeholder="Contoh: Pelamar wajib mengunggah CV PDF dan siap mengikuti tes tertulis di kantor E-JOBS57 Bumiayu."
+                    >{{ old('application_instructions', $job->application_instructions) }}</flux:textarea>
+                </div>
+
+                <x-admin.application-fields-builder
+                    :fields="$customFields ?? []"
+                    :default-template="$defaultTemplateFields ?? []"
+                    :show-template-button="true"
+                />
+            </div>
+
             <div class="flex items-center justify-end gap-3">
                 <flux:button variant="ghost" :href="route('admin.jobs.index')">Batal</flux:button>
                 <flux:button variant="primary" type="submit">

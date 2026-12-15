@@ -3,7 +3,9 @@
     $isLowongan = request()->routeIs('lowongan*');
     $isLegalitas = request()->routeIs('legalitas');
     $isGaleri = request()->routeIs('galeri');
+    $isPelamar = request()->routeIs('pelamar.*');
     $homeUrl = route('home');
+    $authUser = auth()->user();
     $navSettings = $siteSettings ?? [];
     $hasAnyContactNav = collect([
         'contact_address',
@@ -29,7 +31,7 @@
             </a>
 
             <!-- Desktop Navigation -->
-            <nav class="hidden lg:flex items-center gap-7" aria-label="Navigasi Utama">
+            <nav class="hidden lg:flex items-center gap-6" aria-label="Navigasi Utama">
                 <a href="{{ $homeUrl }}" data-nav="beranda" class="nav-link {{ $isHome ? 'active' : '' }} font-heading text-sm font-semibold text-slate-700 hover:text-brand-blue transition-colors">Beranda</a>
                 <a href="{{ $isHome ? '#tentang' : $homeUrl . '#tentang' }}" data-nav="tentang" class="nav-link font-heading text-sm font-semibold text-slate-700 hover:text-brand-blue transition-colors">Tentang Kami</a>
                 <a href="{{ $isHome ? '#mitra' : $homeUrl . '#mitra' }}" data-nav="mitra" class="nav-link font-heading text-sm font-semibold text-slate-700 hover:text-brand-blue transition-colors">Mitra Perusahaan</a>
@@ -40,6 +42,35 @@
                     <a href="{{ $isHome ? '#kontak' : $homeUrl . '#kontak' }}" data-nav="kontak" class="nav-link font-heading text-sm font-semibold text-slate-700 hover:text-brand-blue transition-colors">Kontak</a>
                 @endif
             </nav>
+
+            <!-- Desktop Applicant Actions -->
+            <div class="hidden lg:flex items-center gap-2.5">
+                @if ($authUser && $authUser->isApplicant())
+                    <a href="{{ route('pelamar.dashboard') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg {{ $isPelamar ? 'bg-brand-blue text-white' : 'bg-brand-blueSoft text-brand-blue hover:bg-brand-blue hover:text-white' }} font-heading text-xs font-bold transition-colors">
+                        <i data-lucide="user-check" class="w-4 h-4"></i>
+                        <span>Portal Pelamar</span>
+                    </a>
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 font-heading text-xs font-semibold transition-colors cursor-pointer">
+                            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                            <span>Keluar</span>
+                        </button>
+                    </form>
+                @elseif ($authUser && $authUser->isAdmin())
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-brand-blue text-white hover:bg-brand-blueDark font-heading text-xs font-bold transition-colors">
+                        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+                        <span>Dashboard Admin</span>
+                    </a>
+                @else
+                    <a href="{{ route('pelamar.login') }}" class="px-3.5 py-2 rounded-lg border border-slate-300 text-slate-700 hover:border-brand-blue hover:text-brand-blue font-heading text-xs font-semibold transition-colors">
+                        Masuk Pelamar
+                    </a>
+                    <a href="{{ route('pelamar.register') }}" class="px-3.5 py-2 rounded-lg bg-brand-red hover:bg-brand-redDark text-white font-heading text-xs font-bold transition-colors">
+                        Daftar Pelamar
+                    </a>
+                @endif
+            </div>
 
             <!-- Mobile Menu Button -->
             <div class="flex items-center lg:hidden">
@@ -88,5 +119,33 @@
                 <i data-lucide="phone" class="w-4 h-4 text-slate-400"></i> Kontak
             </a>
         @endif
+
+        <div class="pt-4 mt-4 border-t border-slate-200 space-y-2">
+            @if ($authUser && $authUser->isApplicant())
+                <a href="{{ route('pelamar.dashboard') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-brand-blue text-white font-heading font-bold text-sm">
+                    <i data-lucide="user-check" class="w-4 h-4"></i> Portal Pelamar
+                </a>
+                <a href="{{ route('pelamar.profile.edit') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-heading font-semibold text-sm">
+                    <i data-lucide="user" class="w-4 h-4"></i> Profil &amp; Biodata
+                </a>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-slate-100 text-slate-700 font-heading font-semibold text-sm">
+                        <i data-lucide="log-out" class="w-4 h-4"></i> Keluar
+                    </button>
+                </form>
+            @elseif ($authUser && $authUser->isAdmin())
+                <a href="{{ route('dashboard') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-brand-blue text-white font-heading font-bold text-sm">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4"></i> Dashboard Admin
+                </a>
+            @else
+                <a href="{{ route('pelamar.login') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg border border-slate-300 text-slate-700 font-heading font-semibold text-sm">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> Masuk Pelamar
+                </a>
+                <a href="{{ route('pelamar.register') }}" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 rounded-lg bg-brand-red text-white font-heading font-bold text-sm">
+                    <i data-lucide="user-plus" class="w-4 h-4"></i> Daftar Akun Pelamar
+                </a>
+            @endif
+        </div>
     </nav>
 </aside>

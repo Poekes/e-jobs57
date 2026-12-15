@@ -3,12 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\JobApplicationField;
 use App\Models\JobListing;
 use App\Models\Partner;
+use App\Models\SiteSetting;
 use App\Models\VisitorDailyStat;
+use App\Support\ApplicationFieldHelper;
 use App\Support\HtmlSanitizer;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -22,6 +26,7 @@ class JobListingController extends Controller
 
         $jobs = JobListing::query()
             ->with('partner')
+            ->withCount('applications')
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('title', 'like', "%{$search}%")
@@ -43,13 +48,18 @@ class JobListingController extends Controller
 
     public function create(): View
     {
+        $defaultTemplate = SiteSetting::getDefaultApplicationFields();
+
         return view('admin.jobs.form', [
             'job' => new JobListing([
                 'status' => 'Dibuka',
+                'accepts_online_applications' => true,
                 'education_level' => 'SMA/SMK',
                 'deadline' => now()->addMonth()->toDateString(),
             ]),
             'partners' => Partner::query()->orderBy('name')->get(),
+            'customFields' => $defaultTemplate,
+            'defaultTemplateFields' => $defaultTemplate,
             'isEdit' => false,
         ]);
     }
@@ -58,7 +68,13 @@ class JobListingController extends Controller
     {
         $validated = $this->validateJob($request);
 
-        JobListing::query()->create($this->prepareAttributes($validated));
+        DB::transaction(function () use ($request, $validated): void {
+            $job = JobListing::query()->create($this->prepareAttributes($request, $validated));
+
+            if ($request->exists('custom_fields') || $request->boolean('has_custom_fields_section')) {
+                $this->syncApplicationFields($job, $validated['custom_fields'] ?? []);
+            }
+        });
 
         return redirect()
             ->route('admin.jobs.index')
@@ -67,9 +83,26 @@ class JobListingController extends Controller
 
     public function edit(JobListing $job): View
     {
+        $job->load('applicationFields');
+
+        $customFields = $job->applicationFields
+            ->map(fn (JobApplicationField $field): array => [
+                'id' => $field->id,
+                'label' => $field->label,
+                'field_type' => $field->field_type,
+                'placeholder' => $field->placeholder,
+                'helper_text' => $field->helper_text,
+                'options' => $field->options ?? [],
+                'is_required' => $field->is_required,
+            ])
+            ->values()
+            ->all();
+
         return view('admin.jobs.form', [
             'job' => $job,
             'partners' => Partner::query()->orderBy('name')->get(),
+            'customFields' => $customFields,
+            'defaultTemplateFields' => SiteSetting::getDefaultApplicationFields(),
             'isEdit' => true,
         ]);
     }
@@ -78,7 +111,13 @@ class JobListingController extends Controller
     {
         $validated = $this->validateJob($request, $job);
 
-        $job->update($this->prepareAttributes($validated, $job));
+        DB::transaction(function () use ($request, $validated, $job): void {
+            $job->update($this->prepareAttributes($request, $validated, $job));
+
+            if ($request->exists('custom_fields') || $request->boolean('has_custom_fields_section')) {
+                $this->syncApplicationFields($job, $validated['custom_fields'] ?? []);
+            }
+        });
 
         return redirect()
             ->route('admin.jobs.index')
@@ -153,6 +192,8 @@ class JobListingController extends Controller
             'education_text' => ['required', 'string', 'max:255'],
             'deadline' => ['required', 'date'],
             'status' => ['required', Rule::in(['Dibuka', 'Ditutup'])],
+            'accepts_online_applications' => ['nullable', 'boolean'],
+            'application_instructions' => ['nullable', 'string', 'max:2000'],
             'short_qualification' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string'],
             'qualifications' => ['nullable', 'array'],
@@ -161,6 +202,14 @@ class JobListingController extends Controller
             'documents.*' => ['nullable', 'string', 'max:255'],
             'qualifications_text' => ['nullable', 'string'],
             'documents_text' => ['nullable', 'string'],
+            'custom_fields' => ['nullable', 'array'],
+            'custom_fields.*.id' => ['nullable', 'integer'],
+            'custom_fields.*.label' => ['nullable', 'string', 'max:255'],
+            'custom_fields.*.field_type' => ['nullable', 'string', 'max:30'],
+            'custom_fields.*.placeholder' => ['nullable', 'string', 'max:255'],
+            'custom_fields.*.helper_text' => ['nullable', 'string', 'max:500'],
+            'custom_fields.*.options_text' => ['nullable', 'string', 'max:2000'],
+            'custom_fields.*.is_required' => ['nullable'],
         ]);
     }
 
@@ -168,7 +217,7 @@ class JobListingController extends Controller
      * @param  array<string, mixed>  $validated
      * @return array<string, mixed>
      */
-    private function prepareAttributes(array $validated, ?JobListing $existing = null): array
+    private function prepareAttributes(Request $request, array $validated, ?JobListing $existing = null): array
     {
         $slug = trim((string) ($validated['slug'] ?? ''));
         if ($slug === '') {
@@ -183,6 +232,10 @@ class JobListingController extends Controller
             ? $this->cleanListArray($validated['documents'])
             : $this->linesToArray((string) ($validated['documents_text'] ?? ''));
 
+        $acceptsOnline = $request->has('accepts_online_applications')
+            ? $request->boolean('accepts_online_applications')
+            : ($existing instanceof JobListing ? $existing->accepts_online_applications : true);
+
         return [
             'partner_id' => $validated['partner_id'],
             'title' => $validated['title'],
@@ -192,11 +245,46 @@ class JobListingController extends Controller
             'education_text' => $validated['education_text'],
             'deadline' => $validated['deadline'],
             'status' => $validated['status'],
+            'accepts_online_applications' => $acceptsOnline,
+            'application_instructions' => isset($validated['application_instructions'])
+                ? (trim((string) $validated['application_instructions']) ?: null)
+                : $existing?->application_instructions,
             'short_qualification' => $validated['short_qualification'],
             'description' => HtmlSanitizer::clean((string) $validated['description']),
             'qualifications' => $qualifications,
             'documents' => $documents,
         ];
+    }
+
+    /**
+     * @param  array<int, mixed>  $rawFields
+     */
+    private function syncApplicationFields(JobListing $job, array $rawFields): void
+    {
+        $normalized = ApplicationFieldHelper::normalizeFromInput($rawFields);
+        $keptIds = [];
+
+        foreach ($normalized as $fieldData) {
+            $fieldId = $fieldData['id'];
+            unset($fieldData['id']);
+
+            if ($fieldId !== null) {
+                $existing = $job->applicationFields()->where('id', $fieldId)->first();
+                if ($existing) {
+                    $existing->update($fieldData);
+                    $keptIds[] = $existing->id;
+
+                    continue;
+                }
+            }
+
+            $created = $job->applicationFields()->create($fieldData);
+            $keptIds[] = $created->id;
+        }
+
+        $job->applicationFields()
+            ->when($keptIds !== [], fn ($q) => $q->whereNotIn('id', $keptIds))
+            ->delete();
     }
 
     /**

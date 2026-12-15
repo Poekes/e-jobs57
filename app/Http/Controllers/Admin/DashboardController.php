@@ -4,8 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Gallery;
+use App\Models\JobApplication;
 use App\Models\JobListing;
 use App\Models\Partner;
+use App\Models\User;
 use App\Models\VisitorDailyStat;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
@@ -21,6 +23,9 @@ class DashboardController extends Controller
             'closed_jobs' => JobListing::query()->where('status', 'Ditutup')->count(),
             'partners' => Partner::query()->where('is_active', true)->count(),
             'galleries' => Gallery::query()->where('is_active', true)->count(),
+            'total_applicants' => User::query()->where('role', User::ROLE_APPLICANT)->count(),
+            'total_applications' => JobApplication::query()->count(),
+            'pending_applications' => JobApplication::query()->where('status', JobApplication::STATUS_WAITING)->count(),
             'today_visitors' => (int) (VisitorDailyStat::query()
                 ->where('scope_key', 'global')
                 ->where('stat_date', $today)
@@ -29,6 +34,12 @@ class DashboardController extends Controller
                 ->where('scope_key', 'global')
                 ->sum('visits'),
         ];
+
+        $recentApplications = JobApplication::query()
+            ->with(['jobListing.partner'])
+            ->latest('id')
+            ->limit(6)
+            ->get();
 
         $globalChart = VisitorDailyStat::seriesForScope('global', 14);
 
@@ -45,6 +56,7 @@ class DashboardController extends Controller
 
         return view('dashboard', [
             'stats' => $stats,
+            'recentApplications' => $recentApplications,
             'globalChart' => $globalChart,
             'topJobsChart' => $topJobsChart,
         ]);

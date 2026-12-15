@@ -129,14 +129,20 @@
 
                     <!-- Sidebar -->
                     <aside class="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
-                        <!-- Summary Card -->
+                        <!-- Summary & Apply Card -->
                         <div class="bg-white rounded-xl p-6 border border-slate-200 shadow-xs space-y-5">
                             <div>
-                                <h2 class="font-heading text-lg font-bold text-slate-900">Ringkasan Lowongan</h2>
+                                <h2 class="font-heading text-lg font-bold text-slate-900">Ringkasan &amp; Pendaftaran</h2>
                                 <p class="text-sm text-slate-600 mt-1">
                                     Informasi resmi lowongan kerja mitra E-JOBS57 Bumiayu.
                                 </p>
                             </div>
+
+                            @if (session('error'))
+                                <div class="rounded-lg bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                                    {{ session('error') }}
+                                </div>
+                            @endif
 
                             <div class="bg-slate-50 rounded-lg p-4 border border-slate-200 space-y-2.5 text-sm">
                                 <div class="flex items-center justify-between gap-2">
@@ -154,6 +160,61 @@
                                     <span class="font-semibold text-slate-900">{{ $job['educationLevel'] }}</span>
                                 </div>
                             </div>
+
+                            @if ($isOpen && $job['acceptsOnlineApplications'])
+                                @if ($existingApplication)
+                                    <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4 space-y-2.5">
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="text-xs font-bold text-emerald-800 uppercase tracking-wider">Lamaran Terkirim</span>
+                                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border {{ $existingApplication->statusPublicBadgeClasses() }}">
+                                                {{ $existingApplication->status }}
+                                            </span>
+                                        </div>
+                                        <p class="text-xs text-emerald-800">
+                                            Kode Lamaran: <strong>{{ $existingApplication->application_code }}</strong>
+                                        </p>
+                                        <a href="{{ route('pelamar.applications.show', $existingApplication) }}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-heading font-bold text-xs transition-colors">
+                                            <i data-lucide="file-check" class="w-4 h-4"></i>
+                                            <span>Lihat Status Lamaran Saya</span>
+                                        </a>
+                                    </div>
+                                @elseif (auth()->user()?->isApplicant())
+                                    <div class="space-y-2.5">
+                                        <a href="{{ route('pelamar.apply.create', $job['slug']) }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg bg-brand-red hover:bg-brand-redDark text-white font-heading font-bold text-sm shadow-xs transition-colors">
+                                            <i data-lucide="send" class="w-4 h-4"></i>
+                                            <span>Lamar Posisi Ini Sekarang</span>
+                                        </a>
+                                        @if ($job['applicationFieldsCount'] > 0)
+                                            <p class="text-xs text-slate-500 text-center">
+                                                Memiliki {{ $job['applicationFieldsCount'] }} syarat/inputan khusus dari admin.
+                                            </p>
+                                        @endif
+                                    </div>
+                                @elseif (auth()->user()?->isAdmin())
+                                    <a href="{{ route('admin.jobs.edit', $job['id']) }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg bg-brand-blue hover:bg-brand-blueDark text-white font-heading font-semibold text-sm transition-colors">
+                                        <i data-lucide="pencil" class="w-4 h-4"></i>
+                                        <span>Kelola Lowongan di Admin</span>
+                                    </a>
+                                @else
+                                    <div class="rounded-xl bg-brand-blueSoft/70 border border-brand-blue/15 p-4 space-y-3">
+                                        <p class="text-xs text-slate-700 leading-relaxed">
+                                            Untuk melamar posisi ini langsung melalui website, silakan masuk atau daftar akun pelamar terlebih dahulu.
+                                        </p>
+                                        <a href="{{ route('pelamar.login', ['redirect' => route('pelamar.apply.create', $job['slug'], false)]) }}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-brand-red hover:bg-brand-redDark text-white font-heading font-bold text-sm transition-colors">
+                                            <i data-lucide="log-in" class="w-4 h-4"></i>
+                                            <span>Masuk &amp; Lamar</span>
+                                        </a>
+                                        <a href="{{ route('pelamar.register', ['redirect' => route('pelamar.apply.create', $job['slug'], false)]) }}" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-white border border-brand-blue text-brand-blue hover:bg-brand-blue hover:text-white font-heading font-semibold text-xs transition-colors">
+                                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                                            <span>Belum Punya Akun? Daftar Pelamar</span>
+                                        </a>
+                                    </div>
+                                @endif
+                            @elseif (! $isOpen)
+                                <div class="rounded-lg bg-slate-100 border border-slate-200 p-3.5 text-center text-xs font-semibold text-slate-600">
+                                    Pendaftaran untuk lowongan ini sudah ditutup.
+                                </div>
+                            @endif
 
                             <div>
                                 <a href="{{ route('lowongan') }}" class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-heading font-semibold text-sm transition-colors">

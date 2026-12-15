@@ -83,6 +83,31 @@
             </div>
         </div>
 
+        <!-- Pelamar & Lamaran Quick Summary -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+            <a href="{{ route('admin.applications.index', ['status' => 'Menunggu']) }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 hover:border-brand-red transition-colors flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Lamaran Menunggu Review</p>
+                    <p class="text-2xl font-bold text-amber-600 mt-1">{{ $stats['pending_applications'] ?? 0 }}</p>
+                </div>
+                <flux:badge color="amber" size="sm">Cek Sekarang</flux:badge>
+            </a>
+            <a href="{{ route('admin.applications.index') }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 hover:border-brand-blue transition-colors flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Total Lamaran Masuk</p>
+                    <p class="text-2xl font-bold text-brand-blue dark:text-blue-400 mt-1">{{ $stats['total_applications'] ?? 0 }}</p>
+                </div>
+                <flux:badge color="blue" size="sm">Semua</flux:badge>
+            </a>
+            <a href="{{ route('admin.applicants.index') }}" class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 p-4 hover:border-brand-blue transition-colors flex items-center justify-between gap-3">
+                <div>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-zinc-500">Akun Pelamar Terdaftar</p>
+                    <p class="text-2xl font-bold text-zinc-900 dark:text-white mt-1">{{ $stats['total_applicants'] ?? 0 }}</p>
+                </div>
+                <flux:badge color="zinc" size="sm">Pelamar</flux:badge>
+            </a>
+        </div>
+
         <!-- Charts Section: Tabbed on Mobile (< lg), Side-by-Side on Desktop (lg+) -->
         <div x-data="{ chartTab: 'global' }" class="space-y-3">
             <!-- Mobile Chart Switcher -->
@@ -155,6 +180,41 @@
                         @endif
                     </div>
                 </div>
+            </div>
+        </div>
+
+        <!-- Recent Applications -->
+        <div class="rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 overflow-hidden">
+            <div class="px-5 py-4 border-b border-zinc-200 dark:border-zinc-700 flex items-center justify-between gap-4">
+                <div>
+                    <flux:heading size="lg" class="text-sm sm:text-base">Lamaran Masuk Terbaru</flux:heading>
+                    <flux:text class="text-xs">Daftar pelamar terakhir yang mendaftar melalui website.</flux:text>
+                </div>
+                <flux:button size="xs" variant="outline" :href="route('admin.applications.index')">
+                    Lihat Semua
+                </flux:button>
+            </div>
+            <div class="divide-y divide-zinc-200 dark:divide-zinc-700">
+                @forelse ($recentApplications ?? [] as $app)
+                    <div class="px-5 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-zinc-50/70 dark:hover:bg-zinc-800/40">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-semibold text-sm text-zinc-900 dark:text-white">{{ $app->applicant_name }}</span>
+                                <flux:badge :color="$app->statusBadgeColor()" size="sm">{{ $app->status }}</flux:badge>
+                            </div>
+                            <p class="text-xs text-zinc-500 mt-0.5">
+                                {{ $app->jobListing?->title ?? '-' }} &bull; {{ $app->jobListing?->partner?->name ?? '-' }} &bull; {{ $app->created_at?->diffForHumans() }}
+                            </p>
+                        </div>
+                        <flux:button size="xs" variant="filled" :href="route('admin.applications.show', $app)">
+                            Cek Pelamar
+                        </flux:button>
+                    </div>
+                @empty
+                    <div class="px-5 py-8 text-center text-sm text-zinc-500">
+                        Belum ada lamaran masuk dari pelamar.
+                    </div>
+                @endforelse
             </div>
         </div>
     </div>
